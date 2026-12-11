@@ -1,0 +1,103 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
+import { colors, radius, space } from '../theme';
+import type { Expense } from '../types';
+
+interface ExpenseCardProps {
+  expense: Expense;
+  done: boolean;
+  onToggleDone: () => void;
+  onPress: () => void;
+  style?: StyleProp<ViewStyle>;
+}
+
+export default function ExpenseCard({ expense, done, onToggleDone, onPress, style }: ExpenseCardProps) {
+  return (
+    <View style={[styles.card, style]}>
+      <Pressable
+        onPress={onPress}
+        style={styles.details}
+        accessibilityRole="button"
+        accessibilityLabel={`Xem chi tiết khoản chi: ${expense.title}`}
+      >
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>{expense.title[0]}</Text>
+        </View>
+
+        <View style={styles.info}>
+          <Text style={[styles.title, done && styles.titleDone]} numberOfLines={1}>
+            {expense.title}
+          </Text>
+          <Text style={styles.category} numberOfLines={1}>{expense.category}</Text>
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>{expense.amount.toLocaleString('vi-VN')} đ</Text>
+          </View>
+        </View>
+      </Pressable>
+
+      <Pressable
+        onPress={onToggleDone}
+        hitSlop={12}
+        style={[styles.check, done && styles.checkDone]}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: done }}
+        accessibilityLabel={done ? 'Đã đánh dấu đã trả' : 'Đánh dấu đã trả'}
+      >
+        <Text style={styles.checkMark}>{done ? '✓' : ''}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.card,
+  },
+  details: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+  },
+  avatar: {
+    width: 52,
+    height: 52,
+    borderRadius: radius.box,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.brand,
+  },
+  avatarText: { color: '#fff', fontSize: 22, fontWeight: '700' },
+  info: { flex: 1, gap: 2 },
+  title: { fontSize: 18, fontWeight: '600', color: colors.ink },
+  titleDone: { textDecorationLine: 'line-through', color: colors.mute },
+  category: { color: colors.mute },
+  badge: {
+    alignSelf: 'flex-start',
+    marginTop: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: radius.box,
+    backgroundColor: '#fff4e0',
+  },
+  badgeText: { color: colors.amount, fontWeight: '600', fontSize: 13 },
+  check: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.box,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: '#c7c7cc',
+    backgroundColor: '#fff',
+  },
+  checkDone: { backgroundColor: colors.ok, borderColor: colors.ok },
+  checkMark: { fontSize: 20, fontWeight: '800', color: '#fff' },
+});
