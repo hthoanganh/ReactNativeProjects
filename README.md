@@ -9,7 +9,7 @@ Bài làm môn Lập trình cho thiết bị di động (React Native + Expo, Ty
 
 | Thư mục | Nội dung |
 |---|---|
-| `ThucHanh` | Các bài thực hành mẫu (app mẫu "Chi Tiêu Gọn": props, state, Flexbox, điều hướng, Context) |
+| `ThucHanh` | Các bài thực hành mẫu |
 | `BaiTapLon` | Bài tập lớn của nhóm |
 
 ## Cách chạy một dự án
