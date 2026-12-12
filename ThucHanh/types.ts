@@ -17,3 +17,16 @@ export interface Expense {
 export interface ExpenseWithDistance extends Expense {
   km?: number | null;
 }
+
+// Một lịch hẹn trả tiền tạo từ form "Đặt lịch trả"
+export interface PaymentPlan {
+  id: string;
+  expense: Expense;
+  payee: string;
+  phone: string;
+  people: number;
+  // ISO date string
+  when: string;
+  note: string;
+  remind: boolean;
+}
