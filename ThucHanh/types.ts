@@ -7,10 +7,13 @@ export interface Expense {
   date: string;
   note: string;
   tags: string[];
+  // Nơi chi tiêu (dùng cho bản đồ và khoảng cách)
+  place: string;
+  lat: number;
+  lng: number;
 }
 
-export interface Cafe {
-  name: string;
-  address: string;
-  rating: number;
+// An expense plus its distance (km) from the user, once the location is known
+export interface ExpenseWithDistance extends Expense {
+  km?: number | null;
 }

@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, space } from '../theme';
+import { colors, layout, space } from '../theme';
 
 export default function ProfileScreen() {
   return (
@@ -11,7 +11,7 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: space.lg, paddingTop: space.lg * 2, backgroundColor: colors.bg },
+  container: { flex: 1, padding: space.lg, paddingTop: layout.top, backgroundColor: colors.bg },
   title: { fontSize: 24, fontWeight: '700', color: colors.ink },
   sub: { marginTop: space.sm, color: colors.mute },
 });

@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import ExpenseCard from '../components/ExpenseCard';
 import { EXPENSES } from '../data/expenses';
 import { usePaid } from '../context/PaidContext';
-import { colors, space } from '../theme';
+import { colors, layout, space } from '../theme';
 
 export default function PaidScreen() {
   const { isPaid, toggle } = usePaid();
@@ -13,12 +13,12 @@ export default function PaidScreen() {
     <ScrollView
       style={{ backgroundColor: colors.bg }}
       contentContainerStyle={{
-  padding: space.md,
-  paddingTop: space.lg * 2,
-  paddingBottom: space.lg * 2,
-  gap: space.md,
-  flexGrow: 1,
-}}
+        padding: space.md,
+        paddingTop: layout.top,
+        paddingBottom: layout.bottom,
+        gap: space.md,
+        flexGrow: 1,
+      }}
     >
       {paidList.length === 0 && (
         <Text style={styles.empty}>Chưa có khoản nào. Bấm ô tick ở màn hình Khoản chi nhé.</Text>

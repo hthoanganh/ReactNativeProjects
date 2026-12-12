@@ -1,10 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
-import { colors, radius, space } from '../theme';
-import type { Expense } from '../types';
+import { categoryColor, colors, radius, shadow, space } from '../theme';
+import type { ExpenseWithDistance } from '../types';
 
 interface ExpenseCardProps {
-  expense: Expense;
+  expense: ExpenseWithDistance;
   done: boolean;
   onToggleDone: () => void;
   onPress: () => void;
@@ -20,7 +20,7 @@ export default function ExpenseCard({ expense, done, onToggleDone, onPress, styl
         accessibilityRole="button"
         accessibilityLabel={`Xem chi tiết khoản chi: ${expense.title}`}
       >
-        <View style={styles.avatar}>
+        <View style={[styles.avatar, { backgroundColor: categoryColor(expense.category) }]}>
           <Text style={styles.avatarText}>{expense.title[0]}</Text>
         </View>
 
@@ -28,7 +28,10 @@ export default function ExpenseCard({ expense, done, onToggleDone, onPress, styl
           <Text style={[styles.title, done && styles.titleDone]} numberOfLines={1}>
             {expense.title}
           </Text>
-          <Text style={styles.category} numberOfLines={1}>{expense.category}</Text>
+          <Text style={styles.category} numberOfLines={1}>
+            {expense.category}
+            {expense.km != null ? ` · ${expense.km.toFixed(1)} km` : ''}
+          </Text>
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{expense.amount.toLocaleString('vi-VN')} đ</Text>
           </View>
@@ -59,6 +62,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.card,
+    ...shadow,
   },
   details: {
     flex: 1,
@@ -72,7 +76,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.box,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.brand,
   },
   avatarText: { color: '#fff', fontSize: 22, fontWeight: '700' },
   info: { flex: 1, gap: 2 },

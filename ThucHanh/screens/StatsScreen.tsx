@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { EXPENSES } from '../data/expenses';
 import { usePaid } from '../context/PaidContext';
-import { colors, radius, space } from '../theme';
+import { colors, layout, radius, shadow, space } from '../theme';
 
 const fmt = (n: number) => n.toLocaleString('vi-VN') + ' đ';
 
@@ -30,13 +30,20 @@ export default function StatsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: space.md, paddingTop: space.lg * 2, gap: space.md, backgroundColor: colors.bg },
+  container: {
+    flex: 1,
+    padding: space.md,
+    paddingTop: layout.top,
+    gap: space.md,
+    backgroundColor: colors.bg,
+  },
   box: {
     padding: space.md,
     borderRadius: radius.card,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.card,
+    ...shadow,
   },
   label: { color: colors.mute },
   value: { marginTop: 4, fontSize: 24, fontWeight: '700', color: colors.ink },
