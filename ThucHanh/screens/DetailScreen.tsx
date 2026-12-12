@@ -1,6 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { usePaid } from '../context/PaidContext';
+import { usePlans } from '../context/PlansContext';
 import { colors, radius, space } from '../theme';
 import { EXPENSES } from '../data/expenses';
 
@@ -8,7 +9,10 @@ export default function DetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const expense = EXPENSES.find((item) => item.id === id);
   const { isPaid, toggle } = usePaid();
+  const { plans } = usePlans();
+
   const paid = expense ? isPaid(expense.id) : false;
+  const hasPlan = expense ? plans.some((p) => p.expense.id === expense.id) : false;
 
   if (!expense) {
     return (
@@ -35,10 +39,12 @@ export default function DetailScreen() {
       </View>
 
       <Pressable
-        style={styles.btn}
+        style={[styles.btn, hasPlan && styles.btnDone]}
         onPress={() => router.push({ pathname: '/plan/[id]', params: { id: expense.id } })}
       >
-        <Text style={styles.btnText}>Đặt lịch trả</Text>
+        <Text style={styles.btnText}>
+          {hasPlan ? 'Đã đặt lịch trả (Đặt thêm)' : 'Đặt lịch trả'}
+        </Text>
       </Pressable>
 
       <Pressable style={[styles.btn, styles.btnGhost]} onPress={() => toggle(expense.id)}>
@@ -60,6 +66,7 @@ const styles = StyleSheet.create({
   tag: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.box, backgroundColor: '#e8f1ff' },
   tagText: { color: colors.brand, fontWeight: '600' },
   btn: { marginTop: space.lg, padding: space.md, borderRadius: radius.card, backgroundColor: colors.brand, alignItems: 'center' },
+  btnDone: { backgroundColor: '#2e7d32' },
   btnText: { color: '#fff', fontSize: 16, fontWeight: '600' },
   btnGhost: { marginTop: space.sm, backgroundColor: '#e8f1ff' },
   btnGhostText: { color: colors.brand },
