@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Animated, Platform, StyleSheet, Text } from 'react-native';
+import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
+import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radius, space } from '../theme';
+import { colors, space } from '../theme';
 
 interface ToastContextValue {
   show: (text: string) => void;
@@ -11,6 +12,7 @@ interface ToastContextValue {
 // A message that slides in from the top, then hides itself
 const ToastContext = createContext<ToastContextValue | null>(null);
 const native = Platform.OS !== 'web';
+const glass = Platform.OS !== 'android';
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
@@ -37,10 +39,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       {message && (
         <Animated.View
-          style={[styles.toast, { top: insets.top + 12, transform: [{ translateY: y }] }]}
+          style={[styles.wrap, { top: insets.top + 12, transform: [{ translateY: y }] }]}
           pointerEvents="none"
         >
-          <Text style={styles.text}>{message}</Text>
+          <BlurView intensity={70} tint="light" style={styles.toast}>
+            <View style={styles.dot} />
+            <Text style={styles.text}>{message}</Text>
+          </BlurView>
         </Animated.View>
       )}
     </ToastContext.Provider>
@@ -54,15 +59,31 @@ export function useToast() {
 }
 
 const styles = StyleSheet.create({
-  toast: {
+  wrap: {
     position: 'absolute',
     left: space.lg,
     right: space.lg,
-    padding: space.md,
-    borderRadius: radius.card,
-    backgroundColor: colors.ink,
     zIndex: 100,
     elevation: 10,
+    borderRadius: 22,
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 16,
   },
-  text: { color: '#fff', fontWeight: '600', textAlign: 'center' },
+  toast: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    paddingVertical: 14,
+    paddingHorizontal: space.md,
+    borderRadius: 22,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.9)',
+    backgroundColor: glass ? 'rgba(255,255,255,0.62)' : 'rgba(255,255,255,0.96)',
+  },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.ok },
+  text: { color: colors.ink, fontWeight: '700' },
 });
