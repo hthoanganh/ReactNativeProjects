@@ -8,14 +8,23 @@ interface ExpenseCardProps {
   done: boolean;
   onToggleDone: () => void;
   onPress: () => void;
+  onLongPress?: () => void;
   style?: StyleProp<ViewStyle>;
 }
 
-export default function ExpenseCard({ expense, done, onToggleDone, onPress, style }: ExpenseCardProps) {
+export default function ExpenseCard({
+  expense,
+  done,
+  onToggleDone,
+  onPress,
+  onLongPress,
+  style,
+}: ExpenseCardProps) {
   return (
     <View style={[styles.card, style]}>
       <Pressable
         onPress={onPress}
+        onLongPress={onLongPress}
         style={styles.details}
         accessibilityRole="button"
         accessibilityLabel={`Xem chi tiết khoản chi: ${expense.title}`}

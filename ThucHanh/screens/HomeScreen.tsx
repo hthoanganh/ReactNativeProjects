@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { router } from 'expo-router';
+import ActionSheet from '../components/ActionSheet';
 import ExpenseCard from '../components/ExpenseCard';
 import Chip from '../components/Chip';
 import FeaturedCarousel from '../components/FeaturedCarousel';
@@ -18,7 +19,9 @@ import { TAGS } from '../data/expenses';
 import { fetchExpensesPage } from '../services/api';
 import useUserLocation from '../hooks/useUserLocation';
 import { distanceKm } from '../utils/distance';
+import { shareExpense } from '../utils/share';
 import { usePaid } from '../context/PaidContext';
+import { useToast } from '../context/ToastContext';
 import { colors, layout, radius, space } from '../theme';
 import type { Expense, ExpenseWithDistance } from '../types';
 
@@ -27,6 +30,7 @@ type SortBy = 'amountDesc' | 'amountAsc' | 'name' | 'near';
 export default function HomeScreen() {
   const { isPaid, toggle } = usePaid();
   const { coords } = useUserLocation();
+  const toast = useToast();
 
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true); // true until the first page arrives
@@ -34,6 +38,7 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [updatedAt, setUpdatedAt] = useState('');
+  const [sheetExpense, setSheetExpense] = useState<ExpenseWithDistance | null>(null); // expense whose action sheet is open
 
   const [query, setQuery] = useState('');
   const [tag, setTag] = useState<string | null>(null);
@@ -102,6 +107,8 @@ export default function HomeScreen() {
     [expenses]
   );
 
+  const goDetail = (id: string) => router.push({ pathname: '/expense/[id]', params: { id } });
+
   if (loading) {
     return (
       <View style={[styles.list, { backgroundColor: colors.bg, flex: 1 }]}>
@@ -160,28 +167,66 @@ export default function HomeScreen() {
       </View>
 
       <Text style={styles.section}>Tất cả khoản chi · {visible.length}</Text>
+      <Text style={styles.tip}>Giữ lâu một khoản chi để mở thêm hành động</Text>
     </View>
   );
 
   return (
-    <FlatList
-      style={{ backgroundColor: colors.bg }}
-      contentContainerStyle={styles.list}
-      data={visible}
-      keyExtractor={(item) => item.id}
-      renderItem={({ item }) => (
-        <ExpenseCard
-          expense={item}
-          done={isPaid(item.id)}
-          onToggleDone={() => toggle(item.id)}
-          onPress={() => router.push({ pathname: '/expense/[id]', params: { id: item.id } })}
-        />
-      )}
-      ListHeaderComponent={header}
-      ListEmptyComponent={<Text style={styles.empty}>Không có khoản chi phù hợp.</Text>}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}
-      keyboardShouldPersistTaps="handled"
-    />
+    <>
+      <FlatList
+        style={{ backgroundColor: colors.bg }}
+        contentContainerStyle={styles.list}
+        data={visible}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <ExpenseCard
+            expense={item}
+            done={isPaid(item.id)}
+            onToggleDone={() => toggle(item.id)}
+            onPress={() => goDetail(item.id)}
+            onLongPress={() => setSheetExpense(item)}
+          />
+        )}
+        ListHeaderComponent={header}
+        ListEmptyComponent={<Text style={styles.empty}>Không có khoản chi phù hợp.</Text>}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}
+        keyboardShouldPersistTaps="handled"
+      />
+
+      <ActionSheet
+        visible={sheetExpense !== null}
+        title={sheetExpense?.title}
+        onClose={() => setSheetExpense(null)}
+        actions={
+          sheetExpense
+            ? [
+                { label: 'Xem chi tiết', onPress: () => goDetail(sheetExpense.id) },
+                {
+                  label: 'Đặt lịch trả',
+                  onPress: () =>
+                    router.push({ pathname: '/plan/[id]', params: { id: sheetExpense.id } }),
+                },
+                {
+                  label: isPaid(sheetExpense.id) ? 'Bỏ đánh dấu đã trả' : 'Đánh dấu đã trả',
+                  onPress: () => {
+                    toggle(sheetExpense.id);
+                    toast.show(
+                      isPaid(sheetExpense.id) ? 'Đã bỏ đánh dấu đã trả' : 'Đã đánh dấu đã trả'
+                    );
+                  },
+                },
+                {
+                  label: 'Chia sẻ',
+                  onPress: async () => {
+                    const msg = await shareExpense(sheetExpense);
+                    if (msg) toast.show(msg);
+                  },
+                },
+              ]
+            : []
+        }
+      />
+    </>
   );
 }
 
@@ -212,5 +257,6 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   section: { marginTop: space.sm, fontSize: 18, fontWeight: '700', color: colors.ink },
+  tip: { marginTop: -8, color: colors.mute, fontSize: 13 },
   empty: { textAlign: 'center', color: colors.mute, marginTop: 40, fontSize: 16 },
 });

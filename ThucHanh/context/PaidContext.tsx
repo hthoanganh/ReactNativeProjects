@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 interface PaidContextValue {
   ids: string[];
   toggle: (id: string) => void;
+  clear: () => void;
   isPaid: (id: string) => boolean;
 }
 
@@ -17,7 +18,12 @@ export function PaidProvider({ children }: { children: ReactNode }) {
     setIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
 
-  const value = { ids, toggle, isPaid: (id: string) => ids.includes(id) };
+  const value = {
+    ids,
+    toggle,
+    clear: () => setIds([]),
+    isPaid: (id: string) => ids.includes(id),
+  };
   return <PaidContext.Provider value={value}>{children}</PaidContext.Provider>;
 }
 

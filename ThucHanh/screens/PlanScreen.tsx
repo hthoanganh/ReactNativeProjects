@@ -12,9 +12,11 @@ import {
   View,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import ConfirmModal from '../components/ConfirmModal';
 import DateTimeField from '../components/DateTimeField';
 import { EXPENSES } from '../data/expenses';
 import { usePlans } from '../context/PlansContext';
+import { useToast } from '../context/ToastContext';
 import { validatePlan } from '../utils/validate';
 import { colors, radius, space } from '../theme';
 
@@ -39,6 +41,7 @@ export default function PlanScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const expense = EXPENSES.find((e) => e.id === id);
   const { add } = usePlans();
+  const toast = useToast();
 
   const [payee, setPayee] = useState('');
   const [phone, setPhone] = useState('');
@@ -47,6 +50,7 @@ export default function PlanScreen() {
   const [note, setNote] = useState('');
   const [remind, setRemind] = useState(true);
   const [submitted, setSubmitted] = useState(false); // show errors only after the first try
+  const [confirming, setConfirming] = useState(false); // confirm dialog is open
 
   if (!expense) {
     return (
@@ -61,9 +65,17 @@ export default function PlanScreen() {
   const n = Number(people);
   const perPerson = !errors.people ? Math.round(expense.amount / n) : null;
 
+  // Step 1: validate, then ask the user to confirm
   function onSubmit() {
     setSubmitted(true);
-    if (Object.keys(errors).length > 0 || !expense) return;
+    if (Object.keys(errors).length > 0) return;
+    setConfirming(true);
+  }
+
+  // Step 2: the user confirmed, so save, tell them, and leave
+  function onConfirm() {
+    if (!expense) return;
+    setConfirming(false);
     add({
       id: String(Date.now()),
       expense,
@@ -74,6 +86,7 @@ export default function PlanScreen() {
       note,
       remind,
     });
+    toast.show(`Đã đặt lịch trả: ${expense.title}`);
     router.back();
   }
 
@@ -139,6 +152,15 @@ export default function PlanScreen() {
           <Text style={styles.btnText}>Đặt lịch trả</Text>
         </Pressable>
       </ScrollView>
+
+      <ConfirmModal
+        visible={confirming}
+        title="Xác nhận đặt lịch trả?"
+        message={`${expense.title}\n${when.toLocaleString('vi-VN')} · chia ${n || 0} người`}
+        confirmLabel="Đặt lịch"
+        onConfirm={onConfirm}
+        onCancel={() => setConfirming(false)}
+      />
     </KeyboardAvoidingView>
   );
 }
