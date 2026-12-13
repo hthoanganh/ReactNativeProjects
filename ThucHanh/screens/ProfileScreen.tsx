@@ -1,73 +1,73 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { usePlans } from '../context/PlansContext';
-import { colors, layout, space } from '../theme';
+import { categoryColor, colors, layout, radius, shadow, space } from '../theme';
 
 export default function ProfileScreen() {
   const { plans } = usePlans();
 
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Lịch đặt trả</Text>
+      <Text style={styles.section}>Lịch đặt trả · {plans.length}</Text>
 
       {plans.length === 0 && (
-        <View style={styles.glassCard}>
-          <View style={styles.topGloss} />
-          <Text style={styles.empty}>Chưa có lịch đặt nào.</Text>
+        <View style={styles.card}>
+          <Text style={styles.empty}>
+            Chưa có lịch nào. Vào chi tiết một khoản chi và bấm "Đặt lịch trả".
+          </Text>
         </View>
       )}
 
       {plans.map((p) => {
         const perPerson = Math.round(p.expense.amount / p.people);
         return (
-          <View key={p.id} style={styles.glassCard}>
-            {/* Dải phản chiếu mỏng ở mép trên */}
-            <View style={styles.topGloss} />
-
+          <View key={p.id} style={styles.card}>
             <View style={styles.headerRow}>
-              <Text style={styles.name}>{p.expense.title}</Text>
+              <View style={[styles.avatar, { backgroundColor: categoryColor(p.expense.category) }]}>
+                <Text style={styles.avatarText}>{p.expense.title[0]}</Text>
+              </View>
+
+              <View style={styles.headerInfo}>
+                <Text style={styles.name} numberOfLines={1}>{p.expense.title}</Text>
+                <Text style={styles.category}>{p.expense.category}</Text>
+              </View>
+
               <View style={styles.peoplePill}>
-                <Ionicons name="people-outline" size={13} color={colors.mute} />
+                <Ionicons name="people-outline" size={14} color={colors.mute} />
                 <Text style={styles.peopleText}>{p.people}</Text>
               </View>
             </View>
 
             <View style={styles.amountRow}>
-              <Text style={styles.amount}>
-                {p.expense.amount.toLocaleString('vi-VN')} đ
-              </Text>
-              <Text style={styles.perPerson}>
-                ({perPerson.toLocaleString('vi-VN')} đ/người)
-              </Text>
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>{p.expense.amount.toLocaleString('vi-VN')} đ</Text>
+              </View>
+              <Text style={styles.perPerson}>{perPerson.toLocaleString('vi-VN')} đ/người</Text>
             </View>
 
             <View style={styles.divider} />
 
             <View style={styles.infoRow}>
-              <Ionicons name="time-outline" size={15} color={colors.mute} />
-              <Text style={styles.meta}>
-                {new Date(p.when).toLocaleString('vi-VN')}
-              </Text>
+              <Ionicons name="time-outline" size={16} color={colors.mute} />
+              <Text style={styles.meta}>{new Date(p.when).toLocaleString('vi-VN')}</Text>
             </View>
 
             <View style={styles.infoRow}>
-              <Ionicons name="person-outline" size={15} color={colors.mute} />
-              <Text style={styles.meta}>
-                {p.payee} · {p.phone}
-              </Text>
+              <Ionicons name="person-outline" size={16} color={colors.mute} />
+              <Text style={styles.meta}>{p.payee} · {p.phone}</Text>
             </View>
 
             {!!p.note && (
               <View style={styles.infoRow}>
-                <Ionicons name="document-text-outline" size={15} color={colors.mute} />
-                <Text style={styles.note}>{p.note}</Text>
+                <Ionicons name="document-text-outline" size={16} color={colors.mute} />
+                <Text style={[styles.meta, { flex: 1 }]}>{p.note}</Text>
               </View>
             )}
 
             {p.remind && (
-              <View style={styles.remindRow}>
+              <View style={styles.remind}>
                 <Ionicons name="notifications-outline" size={14} color={colors.brand} />
-                <Text style={styles.remind}>Nhắc trước 30 phút</Text>
+                <Text style={styles.remindText}>Nhắc trước 30 phút</Text>
               </View>
             )}
           </View>
@@ -79,110 +79,65 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    padding: space.lg,
+    padding: space.md,
     paddingTop: layout.top,
+    paddingBottom: layout.bottom,
     gap: space.md,
     flexGrow: 1,
   },
-  title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: colors.ink,
-    marginBottom: 2,
-  },
-  empty: {
-    color: colors.mute,
-    textAlign: 'center',
-    paddingVertical: space.md,
-  },
-  glassCard: {
-    position: 'relative',
-    overflow: 'hidden',
-    padding: 16,
-    borderRadius: 22,
-    // Kính trắng xám trung tính, không pha xanh đậm để tránh lòe loẹt
-    backgroundColor: 'rgba(248, 250, 252, 0.85)',
+  section: { fontSize: 18, fontWeight: '700', color: colors.ink },
+  empty: { color: colors.mute, lineHeight: 22 },
+
+  // Cùng kiểu với ExpenseCard: nền xám nhạt, viền mảnh, bo nhỏ, bóng nhẹ
+  card: {
+    padding: space.md,
+    gap: 8,
+    borderRadius: radius.card,
     borderWidth: 1,
-    borderColor: 'rgba(226, 232, 240, 0.9)',
-    borderTopColor: '#ffffff',
-    gap: 8,
-    // Đổ bóng trung tính nhẹ tạo độ nổi
-    shadowColor: '#0f172a',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.06,
-    shadowRadius: 14,
-    elevation: 3,
+    borderColor: colors.line,
+    backgroundColor: colors.card,
+    ...shadow,
   },
-  topGloss: {
-    position: 'absolute',
-    top: 0,
-    left: 20,
-    right: 20,
-    height: 1.5,
-    backgroundColor: '#ffffff',
-  },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.box,
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'center',
   },
-  name: {
-    flex: 1,
-    fontSize: 17,
-    fontWeight: '700',
-    color: colors.ink,
-  },
+  avatarText: { color: '#fff', fontSize: 20, fontWeight: '700' },
+  headerInfo: { flex: 1 },
+  name: { fontSize: 17, fontWeight: '600', color: colors.ink },
+  category: { color: colors.mute },
   peoplePill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 9,
-    paddingVertical: 3,
-    borderRadius: 99,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.box,
+    backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: 'rgba(226, 232, 240, 0.8)',
+    borderColor: colors.line,
   },
-  peopleText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.ink,
+  peopleText: { fontSize: 12, fontWeight: '600', color: colors.ink },
+
+  amountRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  badge: {
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: radius.box,
+    backgroundColor: '#fff4e0',
   },
-  amountRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 6,
-  },
-  amount: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.amount,
-  },
-  perPerson: {
-    fontSize: 13,
-    color: colors.mute,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: 'rgba(203, 213, 225, 0.45)',
-    marginVertical: 2,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
-  meta: {
-    fontSize: 14,
-    color: colors.mute,
-  },
-  note: {
-    flex: 1,
-    fontSize: 13,
-    color: colors.ink,
-  },
-  remindRow: {
+  badgeText: { color: colors.amount, fontWeight: '600', fontSize: 13 },
+  perPerson: { color: colors.mute, fontSize: 13 },
+
+  divider: { height: 1, backgroundColor: colors.line, marginVertical: 2 },
+  infoRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  meta: { fontSize: 14, color: colors.mute },
+
+  remind: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
@@ -190,14 +145,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 99,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    borderWidth: 1,
-    borderColor: 'rgba(203, 213, 225, 0.6)',
+    borderRadius: radius.box,
+    backgroundColor: '#e8f1ff',
   },
-  remind: {
-    color: colors.brand,
-    fontSize: 12,
-    fontWeight: '600',
-  },
+  remindText: { color: colors.brand, fontSize: 12, fontWeight: '600' },
 });
