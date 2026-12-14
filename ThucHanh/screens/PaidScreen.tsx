@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import ConfirmModal from '../components/ConfirmModal';
 import ExpenseCard from '../components/ExpenseCard';
+import SwipeRow from '../components/SwipeRow';
 import { EXPENSES } from '../data/expenses';
 import { usePaid } from '../context/PaidContext';
 import { useToast } from '../context/ToastContext';
@@ -33,6 +34,13 @@ export default function PaidScreen() {
     toast.show(wasPaid ? `Đã bỏ đánh dấu: ${title}` : `Đã đánh dấu lại: ${title}`);
   }
 
+  // Vuốt để xóa: bỏ đánh dấu (nếu còn) và cho khoản biến khỏi danh sách ngay
+  function onSwipeRemove(id: string, title: string) {
+    if (isPaid(id)) toggle(id);
+    setShownIds((prev) => prev.filter((x) => x !== id));
+    toast.show(`Đã bỏ khỏi danh sách: ${title}`);
+  }
+
   function onClear() {
     setConfirming(false);
     clear();
@@ -61,18 +69,27 @@ export default function PaidScreen() {
           )}
         </View>
 
+        {list.length > 0 && <Text style={styles.hint}>Vuốt sang trái để bỏ khỏi danh sách</Text>}
+
         {list.length === 0 && (
           <Text style={styles.empty}>Chưa có khoản nào. Bấm ô tick ở màn hình Khoản chi nhé.</Text>
         )}
 
         {list.map((expense) => (
-          <ExpenseCard
+          <SwipeRow
             key={expense.id}
-            expense={expense}
-            done={isPaid(expense.id)}
-            onToggleDone={() => onToggle(expense.id, expense.title)}
-            onPress={() => router.push({ pathname: '/expense/[id]', params: { id: expense.id } })}
-          />
+            label="Bỏ"
+            onDelete={() => onSwipeRemove(expense.id, expense.title)}
+          >
+            <ExpenseCard
+              expense={expense}
+              done={isPaid(expense.id)}
+              onToggleDone={() => onToggle(expense.id, expense.title)}
+              onPress={() =>
+                router.push({ pathname: '/expense/[id]', params: { id: expense.id } })
+              }
+            />
+          </SwipeRow>
         ))}
       </ScrollView>
 
@@ -93,5 +110,6 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   section: { fontSize: 18, fontWeight: '700', color: colors.ink },
   clear: { color: '#ff375f', fontWeight: '600' },
+  hint: { color: colors.mute, fontSize: 13, marginTop: -8 },
   empty: { textAlign: 'center', color: colors.mute, marginTop: 80, fontSize: 16 },
 });
