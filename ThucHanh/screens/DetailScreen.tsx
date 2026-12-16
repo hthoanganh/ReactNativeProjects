@@ -1,18 +1,18 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
+import AmountChart from '../components/AmountChart';
 import { usePaid } from '../context/PaidContext';
-import { usePlans } from '../context/PlansContext';
-import { colors, radius, space } from '../theme';
+import { categoryColor, colors, radius, space } from '../theme';
 import { EXPENSES } from '../data/expenses';
 
 export default function DetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const expense = EXPENSES.find((item) => item.id === id);
   const { isPaid, toggle } = usePaid();
-  const { plans } = usePlans();
-
   const paid = expense ? isPaid(expense.id) : false;
-  const hasPlan = expense ? plans.some((p) => p.expense.id === expense.id) : false;
+  const [imageFailed, setImageFailed] = useState(false);
 
   if (!expense) {
     return (
@@ -23,9 +23,27 @@ export default function DetailScreen() {
     );
   }
 
+  const total = EXPENSES.reduce((sum, e) => sum + e.amount, 0);
+  const share = Math.round((expense.amount / total) * 100);
+
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={styles.container}>
       <Stack.Screen options={{ title: expense.title }} />
+
+      {/* Ảnh từ mạng, có ảnh dự phòng khi không có mạng */}
+      {imageFailed ? (
+        <View style={[styles.photo, styles.photoFallback]}>
+          <Ionicons name="receipt-outline" size={56} color={categoryColor(expense.category)} />
+        </View>
+      ) : (
+        <Image
+          source={{ uri: `https://picsum.photos/seed/expense${expense.id}/800/400` }}
+          style={styles.photo}
+          resizeMode="cover"
+          onError={() => setImageFailed(true)}
+        />
+      )}
+
       <Text style={styles.name}>{expense.title}</Text>
       <Text style={styles.category}>{expense.category} · {expense.date}</Text>
       <Text style={styles.category}>Nơi chi: {expense.place}</Text>
@@ -38,13 +56,17 @@ export default function DetailScreen() {
         ))}
       </View>
 
+      <Text style={styles.section}>So với các khoản khác</Text>
+      <AmountChart items={EXPENSES} highlightId={expense.id} />
+      <Text style={styles.caption}>
+        Khoản này chiếm {share}% tổng chi ({total.toLocaleString('vi-VN')} đ).
+      </Text>
+
       <Pressable
-        style={[styles.btn, hasPlan && styles.btnDone]}
+        style={styles.btn}
         onPress={() => router.push({ pathname: '/plan/[id]', params: { id: expense.id } })}
       >
-        <Text style={styles.btnText}>
-          {hasPlan ? 'Đã đặt lịch trả (Đặt thêm)' : 'Đặt lịch trả'}
-        </Text>
+        <Text style={styles.btnText}>Đặt lịch trả</Text>
       </Pressable>
 
       <Pressable style={[styles.btn, styles.btnGhost]} onPress={() => toggle(expense.id)}>
@@ -57,7 +79,9 @@ export default function DetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: space.lg, gap: space.sm },
+  container: { padding: space.lg, gap: space.sm, paddingBottom: space.lg * 2 },
+  photo: { width: '100%', height: 200, borderRadius: radius.card, marginBottom: space.sm },
+  photoFallback: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#e8e8ed' },
   name: { fontSize: 30, fontWeight: '700', color: colors.ink },
   category: { fontSize: 16, color: colors.mute },
   amount: { fontSize: 20, color: colors.amount, fontWeight: '700' },
@@ -65,8 +89,9 @@ const styles = StyleSheet.create({
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.sm },
   tag: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.box, backgroundColor: '#e8f1ff' },
   tagText: { color: colors.brand, fontWeight: '600' },
+  section: { fontSize: 18, fontWeight: '700', color: colors.ink, marginTop: space.md },
+  caption: { color: colors.mute },
   btn: { marginTop: space.lg, padding: space.md, borderRadius: radius.card, backgroundColor: colors.brand, alignItems: 'center' },
-  btnDone: { backgroundColor: '#2e7d32' },
   btnText: { color: '#fff', fontSize: 16, fontWeight: '600' },
   btnGhost: { marginTop: space.sm, backgroundColor: '#e8f1ff' },
   btnGhostText: { color: colors.brand },
