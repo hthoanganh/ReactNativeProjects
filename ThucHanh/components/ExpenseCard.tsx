@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRef } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { categoryColor, colors, radius, shadow, space } from '../theme';
 import type { ExpenseWithDistance } from '../types';
@@ -20,11 +21,27 @@ export default function ExpenseCard({
   onLongPress,
   style,
 }: ExpenseCardProps) {
+  const pressAnim = useRef(new Animated.Value(0)).current;
+
+  function animateTo(toValue: number) {
+    Animated.spring(pressAnim, {
+      toValue,
+      useNativeDriver: true,
+      speed: 50,
+      bounciness: 4,
+    }).start();
+  }
+
+  const scale = pressAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 0.97] });
+  const opacity = pressAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 0.82] });
+
   return (
-    <View style={[styles.card, style]}>
+    <Animated.View style={[styles.card, style, { transform: [{ scale }], opacity }]}>
       <Pressable
         onPress={onPress}
         onLongPress={onLongPress}
+        onPressIn={() => animateTo(1)}
+        onPressOut={() => animateTo(0)}
         style={styles.details}
         accessibilityRole="button"
         accessibilityLabel={`Xem chi tiết khoản chi: ${expense.title}`}
@@ -57,7 +74,7 @@ export default function ExpenseCard({
       >
         <Text style={styles.checkMark}>{done ? '✓' : ''}</Text>
       </Pressable>
-    </View>
+    </Animated.View>
   );
 }
 
