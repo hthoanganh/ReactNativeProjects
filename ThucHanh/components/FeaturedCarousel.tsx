@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     width: '90%',
     height: '110%',
     borderRadius: 140,
-    backgroundColor: 'rgba(0, 0, 0, 0.14)',
+    backgroundColor: 'rgba(0, 0, 0, 0.22)',
   },
   circleBig: {
     position: 'absolute',
