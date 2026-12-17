@@ -1,6 +1,7 @@
 import { useRef } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { categoryColor, colors, radius, shadow, space } from '../theme';
 import type { ExpenseWithDistance } from '../types';
 
@@ -12,6 +13,9 @@ interface ExpenseCardProps {
   onLongPress?: () => void;
   style?: StyleProp<ViewStyle>;
 }
+
+// Web không có bộ chạy animation gốc, nên chỉ bật trên điện thoại
+const native = Platform.OS !== 'web';
 
 export default function ExpenseCard({
   expense,
@@ -26,7 +30,7 @@ export default function ExpenseCard({
   function animateTo(toValue: number) {
     Animated.spring(pressAnim, {
       toValue,
-      useNativeDriver: true,
+      useNativeDriver: native,
       speed: 50,
       bounciness: 4,
     }).start();
@@ -72,7 +76,7 @@ export default function ExpenseCard({
         accessibilityState={{ checked: done }}
         accessibilityLabel={done ? 'Đã đánh dấu đã trả' : 'Đánh dấu đã trả'}
       >
-        <Text style={styles.checkMark}>{done ? '✓' : ''}</Text>
+        {done && <Ionicons name="checkmark" size={22} color="#fff" />}
       </Pressable>
     </Animated.View>
   );
@@ -128,5 +132,4 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   checkDone: { backgroundColor: colors.ok, borderColor: colors.ok },
-  checkMark: { fontSize: 20, fontWeight: '800', color: '#fff' },
 });
