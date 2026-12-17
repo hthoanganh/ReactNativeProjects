@@ -30,14 +30,18 @@ export default function ConfirmModal({
 
           <View style={styles.row}>
             <Pressable
-              style={({ pressed }) => [styles.btn, styles.cancel, pressed && styles.pressed]}
+              style={({ pressed }: { pressed: boolean }) => [
+                styles.btn,
+                styles.cancel,
+                pressed && styles.pressed,
+              ]}
               onPress={onCancel}
             >
               <Text style={styles.cancelText}>Hủy</Text>
             </Pressable>
 
             <Pressable
-              style={({ pressed }) => [
+              style={({ pressed }: { pressed: boolean }) => [
                 styles.btn,
                 destructive ? styles.danger : styles.confirm,
                 pressed && styles.pressed,
