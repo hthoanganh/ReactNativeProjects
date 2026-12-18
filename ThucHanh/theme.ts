@@ -23,6 +23,8 @@ export const categoryColors: Record<string, string> = {
   'Ăn uống': '#ff375f',
   'Học tập': '#5e5ce6',
   'Đi lại': '#30b0c7',
+  'Giải trí': '#bf5af2',
+  'Sức khoẻ': '#30d158',
 };
 export const categoryColor = (category: string) => categoryColors[category] ?? colors.brand;
 
