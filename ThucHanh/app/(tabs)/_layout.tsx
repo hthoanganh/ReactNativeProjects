@@ -5,7 +5,6 @@ import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import AppHeader from '../../components/AppHeader';
 import { colors } from '../../theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -17,20 +16,20 @@ const tabIcon =
     <Ionicons name={focused ? filled : outline} size={size + 3} color={color as string} />
   );
 
-// Chỉ Android cần chọn kiểu làm mờ riêng; các nền tảng khác bỏ qua
-const androidBlur =
-  Platform.OS === 'android' ? ({ experimentalBlurMethod: 'dimezisBlurView' } as object) : {};
+// Android làm mờ chưa ổn định nên dùng nền đặc hơn; web và iOS dùng kính mờ thật
+const glass = Platform.OS !== 'android';
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   // Khoảng cách từ viên thuốc tới đáy màn hình (tối thiểu 18 để không bị cắt ở giả lập)
   const gap = Math.max(insets.bottom, 14) + 4;
-  // Web và iOS làm mờ tốt nên nền trong hơn; Android nền đặc hơn để chữ phía sau không lộ rõ
-  const alpha = Platform.OS === 'android' ? 0.72 : 0.5;
+  const alpha = glass ? 0.5 : 0.85;
 
   return (
     <Tabs
       screenOptions={{
+        // Tiêu đề do từng màn hình tự vẽ (tiêu đề lớn trôi theo nội dung)
+        headerShown: false,
         tabBarActiveTintColor: colors.brand,
         tabBarInactiveTintColor: colors.mute,
         tabBarLabelPosition: 'below-icon',
@@ -56,10 +55,9 @@ export default function TabsLayout() {
         // "Giọt kính" làm nền cho tab đang chọn
         tabBarItemStyle: { borderRadius: 30, marginVertical: 8, marginHorizontal: 4 },
         tabBarActiveBackgroundColor: 'rgba(10,132,255,0.14)',
-        tabBarBackground: () => (
-          <BlurView intensity={70} tint="light" style={StyleSheet.absoluteFill} {...androidBlur} />
-        ),
-        header: ({ options }) => <AppHeader title={String(options.title ?? '')} />,
+        tabBarBackground: glass
+          ? () => <BlurView intensity={70} tint="light" style={StyleSheet.absoluteFill} />
+          : undefined,
       }}
     >
       <Tabs.Screen
@@ -68,11 +66,7 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="map"
-        options={{
-          title: 'Bản đồ',
-          headerShown: false, // tab Bản đồ không có tiêu đề
-          tabBarIcon: tabIcon('location', 'location-outline'),
-        }}
+        options={{ title: 'Bản đồ', tabBarIcon: tabIcon('location', 'location-outline') }}
       />
       <Tabs.Screen
         name="paid"

@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import ActionSheet from '../components/ActionSheet';
+import { GlassTopBar, LargeTitle, useScrollY } from '../components/CollapsingHeader';
 import ExpenseCard from '../components/ExpenseCard';
 import Chip from '../components/Chip';
 import FeaturedCarousel from '../components/FeaturedCarousel';
@@ -27,10 +28,13 @@ import type { Expense, ExpenseWithDistance } from '../types';
 
 type SortBy = 'amountDesc' | 'amountAsc' | 'name' | 'near';
 
+const TITLE = 'Khoản chi';
+
 export default function HomeScreen() {
   const { isPaid, toggle } = usePaid();
   const { coords } = useUserLocation();
   const toast = useToast();
+  const { scrollY, onScroll } = useScrollY();
 
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true); // true until the first page arrives
@@ -38,7 +42,7 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [updatedAt, setUpdatedAt] = useState('');
-  const [sheetExpense, setSheetExpense] = useState<ExpenseWithDistance | null>(null); // expense whose action sheet is open
+  const [sheetExpense, setSheetExpense] = useState<ExpenseWithDistance | null>(null);
 
   const [query, setQuery] = useState('');
   const [tag, setTag] = useState<string | null>(null);
@@ -111,7 +115,8 @@ export default function HomeScreen() {
 
   if (loading) {
     return (
-      <View style={[styles.list, { backgroundColor: colors.bg, flex: 1 }]}>
+      <View style={[styles.screen, { padding: space.md, gap: space.md }]}>
+        <LargeTitle title={TITLE} />
         {[1, 2, 3, 4].map((i) => <SkeletonCard key={i} />)}
       </View>
     );
@@ -130,6 +135,8 @@ export default function HomeScreen() {
 
   const header = (
     <View style={styles.header}>
+      <LargeTitle title={TITLE} />
+
       {progress < 1 && (
         <View style={{ gap: 6 }}>
           <ProgressBar value={progress} />
@@ -172,7 +179,7 @@ export default function HomeScreen() {
   );
 
   return (
-    <>
+    <View style={styles.screen}>
       <FlatList
         style={{ backgroundColor: colors.bg }}
         contentContainerStyle={styles.list}
@@ -191,7 +198,12 @@ export default function HomeScreen() {
         ListEmptyComponent={<Text style={styles.empty}>Không có khoản chi phù hợp.</Text>}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}
         keyboardShouldPersistTaps="handled"
+        onScroll={onScroll}
+        scrollEventThrottle={16}
       />
+
+      {/* Thanh kính nằm trên cùng, hiện dần khi tiêu đề lớn trôi lên */}
+      <GlassTopBar title={TITLE} scrollY={scrollY} />
 
       <ActionSheet
         visible={sheetExpense !== null}
@@ -226,11 +238,12 @@ export default function HomeScreen() {
             : []
         }
       />
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.bg },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
   errorText: { fontSize: 16, color: colors.mute },
   retry: {
@@ -241,7 +254,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brand,
   },
   retryText: { color: '#fff', fontWeight: '600' },
-  list: { padding: space.md, paddingTop: layout.top, paddingBottom: layout.bottom, gap: space.md },
+  // Khoảng đệm phía trên do LargeTitle tự lo (đã tính vùng an toàn)
+  list: { padding: space.md, paddingTop: 0, paddingBottom: layout.bottom, gap: space.md },
   header: { gap: space.md, marginBottom: space.sm },
   progressText: { color: colors.mute, fontSize: 13 },
   refreshRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

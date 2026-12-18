@@ -1,86 +1,102 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { GlassTopBar, LargeTitle, useScrollY } from '../components/CollapsingHeader';
 import { usePlans } from '../context/PlansContext';
 import { categoryColor, colors, layout, radius, shadow, space } from '../theme';
 
+const TITLE = 'Tôi';
+
 export default function ProfileScreen() {
   const { plans } = usePlans();
+  const { scrollY, onScroll } = useScrollY();
 
   return (
-    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={styles.container}>
-      <Text style={styles.section}>Lịch đặt trả · {plans.length}</Text>
+    <View style={styles.screen}>
+      <ScrollView
+        style={{ backgroundColor: colors.bg }}
+        contentContainerStyle={styles.container}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+      >
+        <LargeTitle title={TITLE} />
 
-      {plans.length === 0 && (
-        <View style={styles.card}>
-          <Text style={styles.empty}>
-            Chưa có lịch nào. Vào chi tiết một khoản chi và bấm "Đặt lịch trả".
-          </Text>
-        </View>
-      )}
+        <Text style={styles.section}>Lịch đặt trả · {plans.length}</Text>
 
-      {plans.map((p) => {
-        const perPerson = Math.round(p.expense.amount / p.people);
-        return (
-          <View key={p.id} style={styles.card}>
-            <View style={styles.headerRow}>
-              <View style={[styles.avatar, { backgroundColor: categoryColor(p.expense.category) }]}>
-                <Text style={styles.avatarText}>{p.expense.title[0]}</Text>
-              </View>
-
-              <View style={styles.headerInfo}>
-                <Text style={styles.name} numberOfLines={1}>{p.expense.title}</Text>
-                <Text style={styles.category}>{p.expense.category}</Text>
-              </View>
-
-              <View style={styles.peoplePill}>
-                <Ionicons name="people-outline" size={14} color={colors.mute} />
-                <Text style={styles.peopleText}>{p.people}</Text>
-              </View>
-            </View>
-
-            <View style={styles.amountRow}>
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{p.expense.amount.toLocaleString('vi-VN')} đ</Text>
-              </View>
-              <Text style={styles.perPerson}>{perPerson.toLocaleString('vi-VN')} đ/người</Text>
-            </View>
-
-            <View style={styles.divider} />
-
-            <View style={styles.infoRow}>
-              <Ionicons name="time-outline" size={16} color={colors.mute} />
-              <Text style={styles.meta}>{new Date(p.when).toLocaleString('vi-VN')}</Text>
-            </View>
-
-            <View style={styles.infoRow}>
-              <Ionicons name="person-outline" size={16} color={colors.mute} />
-              <Text style={styles.meta}>{p.payee} · {p.phone}</Text>
-            </View>
-
-            {!!p.note && (
-              <View style={styles.infoRow}>
-                <Ionicons name="document-text-outline" size={16} color={colors.mute} />
-                <Text style={[styles.meta, { flex: 1 }]}>{p.note}</Text>
-              </View>
-            )}
-
-            {p.remind && (
-              <View style={styles.remind}>
-                <Ionicons name="notifications-outline" size={14} color={colors.brand} />
-                <Text style={styles.remindText}>Nhắc trước 30 phút</Text>
-              </View>
-            )}
+        {plans.length === 0 && (
+          <View style={styles.card}>
+            <Text style={styles.empty}>
+              Chưa có lịch nào. Vào chi tiết một khoản chi và bấm "Đặt lịch trả".
+            </Text>
           </View>
-        );
-      })}
-    </ScrollView>
+        )}
+
+        {plans.map((p) => {
+          const perPerson = Math.round(p.expense.amount / p.people);
+          return (
+            <View key={p.id} style={styles.card}>
+              <View style={styles.headerRow}>
+                <View style={[styles.avatar, { backgroundColor: categoryColor(p.expense.category) }]}>
+                  <Text style={styles.avatarText}>{p.expense.title[0]}</Text>
+                </View>
+
+                <View style={styles.headerInfo}>
+                  <Text style={styles.name} numberOfLines={1}>{p.expense.title}</Text>
+                  <Text style={styles.category}>{p.expense.category}</Text>
+                </View>
+
+                <View style={styles.peoplePill}>
+                  <Ionicons name="people-outline" size={14} color={colors.mute} />
+                  <Text style={styles.peopleText}>{p.people}</Text>
+                </View>
+              </View>
+
+              <View style={styles.amountRow}>
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{p.expense.amount.toLocaleString('vi-VN')} đ</Text>
+                </View>
+                <Text style={styles.perPerson}>{perPerson.toLocaleString('vi-VN')} đ/người</Text>
+              </View>
+
+              <View style={styles.divider} />
+
+              <View style={styles.infoRow}>
+                <Ionicons name="time-outline" size={16} color={colors.mute} />
+                <Text style={styles.meta}>{new Date(p.when).toLocaleString('vi-VN')}</Text>
+              </View>
+
+              <View style={styles.infoRow}>
+                <Ionicons name="person-outline" size={16} color={colors.mute} />
+                <Text style={styles.meta}>{p.payee} · {p.phone}</Text>
+              </View>
+
+              {!!p.note && (
+                <View style={styles.infoRow}>
+                  <Ionicons name="document-text-outline" size={16} color={colors.mute} />
+                  <Text style={[styles.meta, { flex: 1 }]}>{p.note}</Text>
+                </View>
+              )}
+
+              {p.remind && (
+                <View style={styles.remind}>
+                  <Ionicons name="notifications-outline" size={14} color={colors.brand} />
+                  <Text style={styles.remindText}>Nhắc trước 30 phút</Text>
+                </View>
+              )}
+            </View>
+          );
+        })}
+      </ScrollView>
+
+      <GlassTopBar title={TITLE} scrollY={scrollY} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.bg },
   container: {
     padding: space.md,
-    paddingTop: layout.top,
+    paddingTop: 0,
     paddingBottom: layout.bottom,
     gap: space.md,
     flexGrow: 1,
@@ -88,7 +104,6 @@ const styles = StyleSheet.create({
   section: { fontSize: 18, fontWeight: '700', color: colors.ink },
   empty: { color: colors.mute, lineHeight: 22 },
 
-  // Cùng kiểu với ExpenseCard: nền xám nhạt, viền mảnh, bo nhỏ, bóng nhẹ
   card: {
     padding: space.md,
     gap: 8,
