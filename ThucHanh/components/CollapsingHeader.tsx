@@ -54,12 +54,12 @@ export function GlassTopBar({ title, scrollY }: { title: string; scrollY: Animat
       pointerEvents="none"
       style={[styles.bar, { height: insets.top + 56, opacity }]}
     >
-      {glass && <BlurView intensity={80} tint="light" style={StyleSheet.absoluteFill} />}
+      {glass && <BlurView intensity={100} tint="light" style={StyleSheet.absoluteFill} />}
       {/* Nền đủ đục để chữ của thẻ phía sau không lọt qua đè lên tiêu đề */}
       <View
         style={[
           StyleSheet.absoluteFill,
-          { backgroundColor: glass ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.98)' },
+          { backgroundColor: glass ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.92)' },
         ]}
       />
       <Animated.Text style={[styles.small, { transform: [{ translateY: titleShift }] }]}>
