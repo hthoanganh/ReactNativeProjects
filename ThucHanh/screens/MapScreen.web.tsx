@@ -1,6 +1,6 @@
 import { createElement, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { EXPENSES } from '../data/expenses';
+import { useExpenses } from '../data/expensesStore';
 import { categoryColor, colors, layout, radius, shadow, space } from '../theme';
 
 // react-native-maps không chạy trên web, nên nhúng bản đồ OpenStreetMap bằng iframe
@@ -12,8 +12,17 @@ function osmUrl(lat: number, lng: number) {
 }
 
 export default function MapScreen() {
-  const [selectedId, setSelectedId] = useState(EXPENSES[0].id);
+  const EXPENSES = useExpenses();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = EXPENSES.find((e) => e.id === selectedId) ?? EXPENSES[0];
+
+  if (!selected) {
+    return (
+      <View style={styles.empty}>
+        <Text style={styles.note}>Chưa có khoản chi nào để hiện trên bản đồ.</Text>
+      </View>
+    );
+  }
 
   return (
     <ScrollView
@@ -39,7 +48,7 @@ export default function MapScreen() {
       </Text>
 
       {EXPENSES.map((expense) => {
-        const active = expense.id === selectedId;
+        const active = expense.id === selected.id;
         return (
           <Pressable
             key={expense.id}
@@ -71,6 +80,7 @@ export default function MapScreen() {
 }
 
 const styles = StyleSheet.create({
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
   mapBox: {
     height: 280,
     borderRadius: radius.card,

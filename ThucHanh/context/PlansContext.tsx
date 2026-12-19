@@ -1,22 +1,24 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext } from 'react';
 import type { ReactNode } from 'react';
+import usePersistentState from '../hooks/usePersistentState';
 import type { PaymentPlan } from '../types';
 
 interface PlansContextValue {
   plans: PaymentPlan[];
+  loaded: boolean;
   add: (plan: PaymentPlan) => void;
 }
 
 const PlansContext = createContext<PlansContextValue | null>(null);
 
 export function PlansProvider({ children }: { children: ReactNode }) {
-  const [plans, setPlans] = useState<PaymentPlan[]>([]);
+  const [plans, setPlans, loaded] = usePersistentState<PaymentPlan[]>('chitieugon:plans', []);
 
   function add(plan: PaymentPlan) {
     setPlans((prev) => [plan, ...prev]);
   }
 
-  return <PlansContext.Provider value={{ plans, add }}>{children}</PlansContext.Provider>;
+  return <PlansContext.Provider value={{ plans, loaded, add }}>{children}</PlansContext.Provider>;
 }
 
 export function usePlans() {

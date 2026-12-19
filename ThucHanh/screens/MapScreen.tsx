@@ -3,18 +3,17 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import MapView, { Callout, Marker } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { EXPENSES } from '../data/expenses';
+import { useExpenses } from '../data/expensesStore';
 import useUserLocation from '../hooks/useUserLocation';
 import { distanceKm } from '../utils/distance';
 import { colors, radius, shadow, space } from '../theme';
 
-// Tọa độ của tất cả khoản chi, dùng để thu phóng bản đồ cho thấy hết ghim
-const POINTS = EXPENSES.map((e) => ({ latitude: e.lat, longitude: e.lng }));
 const PADDING = { top: 120, right: 60, bottom: 220, left: 60 };
 // Tâm khu vực các khoản chi (Cao Lãnh)
 const AREA = { lat: 10.4602, lng: 105.6331 };
 
 export default function MapScreen() {
+  const EXPENSES = useExpenses();
   const { coords, status } = useUserLocation();
   const insets = useSafeAreaInsets();
   const mapRef = useRef<MapView>(null);
@@ -22,8 +21,12 @@ export default function MapScreen() {
   // Viên thuốc tab cao 78 + khoảng cách đáy; nút nằm phía trên nó
   const buttonsBottom = Math.max(insets.bottom, 14) + 4 + 78 + 12;
 
-  const showAll = () =>
-    mapRef.current?.fitToCoordinates(POINTS, { edgePadding: PADDING, animated: true });
+  // Thu phóng bản đồ cho thấy hết các ghim
+  const showAll = () => {
+    if (EXPENSES.length === 0) return;
+    const points = EXPENSES.map((e) => ({ latitude: e.lat, longitude: e.lng }));
+    mapRef.current?.fitToCoordinates(points, { edgePadding: PADDING, animated: true });
+  };
 
   const showMe = () => {
     if (coords) {

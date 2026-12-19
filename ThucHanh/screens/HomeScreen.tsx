@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Pressable,
@@ -8,6 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import ActionSheet from '../components/ActionSheet';
 import { GlassTopBar, LargeTitle, useScrollY } from '../components/CollapsingHeader';
@@ -17,6 +18,7 @@ import FeaturedCarousel from '../components/FeaturedCarousel';
 import ProgressBar from '../components/ProgressBar';
 import SkeletonCard from '../components/SkeletonCard';
 import { TAGS } from '../data/expenses';
+import { useExpenses } from '../data/expensesStore';
 import { fetchExpensesPage } from '../services/api';
 import useUserLocation from '../hooks/useUserLocation';
 import { distanceKm } from '../utils/distance';
@@ -35,6 +37,7 @@ export default function HomeScreen() {
   const { coords } = useUserLocation();
   const toast = useToast();
   const { scrollY, onScroll } = useScrollY();
+  const stored = useExpenses(); // danh sách trong kho dữ liệu
 
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true); // true until the first page arrives
@@ -80,6 +83,16 @@ export default function HomeScreen() {
     load();
   }, [load]);
 
+  // Thêm / sửa / xóa khoản chi xong thì danh sách cập nhật ngay (bỏ qua lần đầu vì load() lo)
+  const firstRun = useRef(true);
+  useEffect(() => {
+    if (firstRun.current) {
+      firstRun.current = false;
+      return;
+    }
+    setExpenses(stored);
+  }, [stored]);
+
   // Add a km field once we know where the user is
   const withDistance = useMemo(
     () =>
@@ -112,6 +125,7 @@ export default function HomeScreen() {
   );
 
   const goDetail = (id: string) => router.push({ pathname: '/expense/[id]', params: { id } });
+  const goAdd = () => router.push({ pathname: '/form' });
 
   if (loading) {
     return (
@@ -173,7 +187,13 @@ export default function HomeScreen() {
         {coords && <Chip label="Gần tôi" active={sortBy === 'near'} onPress={() => setSortBy('near')} />}
       </View>
 
-      <Text style={styles.section}>Tất cả khoản chi · {visible.length}</Text>
+      <View style={styles.sectionRow}>
+        <Text style={styles.section}>Tất cả khoản chi · {visible.length}</Text>
+        <Pressable style={styles.addBtn} onPress={goAdd}>
+          <Ionicons name="add" size={18} color="#fff" />
+          <Text style={styles.addText}>Thêm</Text>
+        </Pressable>
+      </View>
       <Text style={styles.tip}>Giữ lâu một khoản chi để mở thêm hành động</Text>
     </View>
   );
@@ -195,7 +215,13 @@ export default function HomeScreen() {
           />
         )}
         ListHeaderComponent={header}
-        ListEmptyComponent={<Text style={styles.empty}>Không có khoản chi phù hợp.</Text>}
+        ListEmptyComponent={
+          <Text style={styles.empty}>
+            {expenses.length === 0
+              ? 'Chưa có khoản chi nào. Bấm "Thêm" để tạo khoản đầu tiên.'
+              : 'Không có khoản chi phù hợp.'}
+          </Text>
+        }
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}
         keyboardShouldPersistTaps="handled"
         onScroll={onScroll}
@@ -213,6 +239,10 @@ export default function HomeScreen() {
           sheetExpense
             ? [
                 { label: 'Xem chi tiết', onPress: () => goDetail(sheetExpense.id) },
+                {
+                  label: 'Sửa khoản chi',
+                  onPress: () => router.push({ pathname: '/form', params: { id: sheetExpense.id } }),
+                },
                 {
                   label: 'Đặt lịch trả',
                   onPress: () =>
@@ -270,7 +300,23 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  section: { marginTop: space.sm, fontSize: 18, fontWeight: '700', color: colors.ink },
+  sectionRow: {
+    marginTop: space.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  section: { fontSize: 18, fontWeight: '700', color: colors.ink },
+  addBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: radius.box,
+    backgroundColor: colors.brand,
+  },
+  addText: { color: '#fff', fontWeight: '700' },
   tip: { marginTop: -8, color: colors.mute, fontSize: 13 },
   empty: { textAlign: 'center', color: colors.mute, marginTop: 40, fontSize: 16 },
 });

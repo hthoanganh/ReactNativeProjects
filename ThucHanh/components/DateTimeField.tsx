@@ -6,6 +6,7 @@ import { space } from '../theme';
 interface DateTimeFieldProps {
   value: Date;
   onChange: (date: Date) => void;
+  dateOnly?: boolean; // chỉ chọn ngày, không chọn giờ
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -25,7 +26,7 @@ const webInput = {
   fontFamily: 'inherit',
 };
 
-export default function DateTimeField({ value, onChange }: DateTimeFieldProps) {
+export default function DateTimeField({ value, onChange, dateOnly = false }: DateTimeFieldProps) {
   const [mode, setMode] = useState<'date' | 'time' | null>(null);
 
   // Web: dùng ô ngày và ô giờ của trình duyệt
@@ -44,18 +45,19 @@ export default function DateTimeField({ value, onChange }: DateTimeFieldProps) {
           },
           style: webInput,
         })}
-        {createElement('input', {
-          type: 'time',
-          value: toTimeStr(value),
-          onChange: (e: any) => {
-            const [h, mi] = String(e.target.value).split(':').map(Number);
-            if (Number.isNaN(h) || Number.isNaN(mi)) return;
-            const next = new Date(value);
-            next.setHours(h, mi, 0, 0);
-            onChange(next);
-          },
-          style: webInput,
-        })}
+        {!dateOnly &&
+          createElement('input', {
+            type: 'time',
+            value: toTimeStr(value),
+            onChange: (e: any) => {
+              const [h, mi] = String(e.target.value).split(':').map(Number);
+              if (Number.isNaN(h) || Number.isNaN(mi)) return;
+              const next = new Date(value);
+              next.setHours(h, mi, 0, 0);
+              onChange(next);
+            },
+            style: webInput,
+          })}
       </View>
     );
   }
@@ -65,10 +67,12 @@ export default function DateTimeField({ value, onChange }: DateTimeFieldProps) {
     <View style={{ gap: space.sm }}>
       <View style={styles.row}>
         <Chip label={value.toLocaleDateString('vi-VN')} onPress={() => setMode('date')} />
-        <Chip
-          label={value.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
-          onPress={() => setMode('time')}
-        />
+        {!dateOnly && (
+          <Chip
+            label={value.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
+            onPress={() => setMode('time')}
+          />
+        )}
       </View>
       {mode && (
         <NativePicker
