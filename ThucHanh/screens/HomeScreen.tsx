@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.box,
     backgroundColor: colors.brand,
   },
-  retryText: { color: '#fff', fontWeight: '600' },
+  retryText: { color: '#ba1515', fontWeight: '600' },
   // Khoảng đệm phía trên do LargeTitle tự lo (đã tính vùng an toàn)
   list: { padding: space.md, paddingTop: 0, paddingBottom: layout.bottom, gap: space.md },
   header: { gap: space.md, marginBottom: space.sm },
