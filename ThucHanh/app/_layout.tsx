@@ -1,6 +1,7 @@
 import { ActivityIndicator, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { useExpensesLoaded } from '../data/expensesStore';
+import { BudgetProvider, useBudget } from '../context/BudgetContext';
 import { PaidProvider, usePaid } from '../context/PaidContext';
 import { PlansProvider, usePlans } from '../context/PlansContext';
 import { ToastProvider } from '../context/ToastContext';
@@ -11,8 +12,9 @@ function Gate() {
   const expensesLoaded = useExpensesLoaded();
   const paidLoaded = usePaid().loaded;
   const plansLoaded = usePlans().loaded;
+  const budgetLoaded = useBudget().loaded;
 
-  if (!(expensesLoaded && paidLoaded && plansLoaded)) {
+  if (!(expensesLoaded && paidLoaded && plansLoaded && budgetLoaded)) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
         <ActivityIndicator size="large" color={colors.brand} />
@@ -34,9 +36,11 @@ export default function RootLayout() {
   return (
     <PaidProvider>
       <PlansProvider>
-        <ToastProvider>
-          <Gate />
-        </ToastProvider>
+        <BudgetProvider>
+          <ToastProvider>
+            <Gate />
+          </ToastProvider>
+        </BudgetProvider>
       </PlansProvider>
     </PaidProvider>
   );
