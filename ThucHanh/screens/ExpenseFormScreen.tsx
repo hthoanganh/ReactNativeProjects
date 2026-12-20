@@ -1,3 +1,5 @@
+import { useBudget } from '../context/BudgetContext';
+import { monthOf, spentInMonth } from '../utils/budget';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import {
@@ -54,6 +56,7 @@ export default function ExpenseFormScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const expenses = useExpenses();
   const toast = useToast();
+  const { budget } = useBudget();
   const { coords } = useUserLocation();
   const existing = id ? expenses.find((e) => e.id === id) : undefined;
   const editing = !!existing;
@@ -109,7 +112,12 @@ export default function ExpenseFormScreen() {
       toast.show(`Đã cập nhật: ${data.title}`);
     } else {
       addExpense(data);
-      toast.show(`Đã thêm: ${data.title}`);
+      // Cảnh báo nếu khoản mới làm tháng đó vượt ngân sách
+      const month = monthOf(data.date);
+      const over = budget > 0 && spentInMonth(expenses, month) + data.amount > budget;
+      toast.show(
+        over ? `Đã thêm. Tháng ${month} đã vượt ngân sách!` : `Đã thêm: ${data.title}`
+      );
     }
     router.back();
   }
