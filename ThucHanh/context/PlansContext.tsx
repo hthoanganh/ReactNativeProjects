@@ -7,6 +7,7 @@ interface PlansContextValue {
   plans: PaymentPlan[];
   loaded: boolean;
   add: (plan: PaymentPlan) => void;
+  remove: (id: string) => void;
 }
 
 const PlansContext = createContext<PlansContextValue | null>(null);
@@ -18,7 +19,13 @@ export function PlansProvider({ children }: { children: ReactNode }) {
     setPlans((prev) => [plan, ...prev]);
   }
 
-  return <PlansContext.Provider value={{ plans, loaded, add }}>{children}</PlansContext.Provider>;
+  function remove(id: string) {
+    setPlans((prev) => prev.filter((p) => p.id !== id));
+  }
+
+  return (
+    <PlansContext.Provider value={{ plans, loaded, add, remove }}>{children}</PlansContext.Provider>
+  );
 }
 
 export function usePlans() {
