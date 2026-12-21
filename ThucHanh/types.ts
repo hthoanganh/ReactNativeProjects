@@ -29,4 +29,5 @@ export interface PaymentPlan {
   when: string;
   note: string;
   remind: boolean;
+    notificationId?: string; // id thông báo đã đặt, dùng để hủy nhắc lịch
 }
