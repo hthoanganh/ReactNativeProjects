@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { schedulePlanReminder } from '../utils/reminders';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -72,10 +73,13 @@ export default function PlanScreen() {
     setConfirming(true);
   }
 
-  // Step 2: the user confirmed, so save, tell them, and leave
-  function onConfirm() {
+  // Step 2: the user confirmed, so save, set the reminder, tell them, and leave
+  async function onConfirm() {
     if (!expense) return;
     setConfirming(false);
+
+    const result = remind ? await schedulePlanReminder(expense.title, when) : null;
+
     add({
       id: String(Date.now()),
       expense,
@@ -85,8 +89,14 @@ export default function PlanScreen() {
       when: when.toISOString(),
       note,
       remind,
+      notificationId: result?.id,
     });
-    toast.show(`Đã đặt lịch trả: ${expense.title}`);
+
+    let msg = `Đã đặt lịch trả: ${expense.title}`;
+    if (result) {
+      msg += result.id ? ' · sẽ nhắc trước 30 phút' : ` · không nhắc được (${result.reason})`;
+    }
+    toast.show(msg);
     router.back();
   }
 
