@@ -7,6 +7,8 @@ import ConfirmModal from '../components/ConfirmModal';
 import { removeExpense, useExpenses } from '../data/expensesStore';
 import { usePaid } from '../context/PaidContext';
 import { useToast } from '../context/ToastContext';
+import { usePlans } from '../context/PlansContext';
+import { cancelReminder } from '../utils/reminders';
 import { categoryColor, colors, radius, space } from '../theme';
 
 export default function DetailScreen() {
@@ -14,6 +16,7 @@ export default function DetailScreen() {
   const expenses = useExpenses();
   const { isPaid, toggle } = usePaid();
   const toast = useToast();
+  const { plans, remove: removePlan } = usePlans();
   const expense = expenses.find((item) => item.id === id);
   const paid = expense ? isPaid(expense.id) : false;
   const [imageFailed, setImageFailed] = useState(false);
