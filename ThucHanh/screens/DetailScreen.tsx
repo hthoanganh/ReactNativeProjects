@@ -42,6 +42,13 @@ export default function DetailScreen() {
     if (!expense) return;
     setConfirming(false);
     if (isPaid(expense.id)) toggle(expense.id);
+        // Hủy các lịch trả (và thông báo nhắc) của khoản này
+    plans
+      .filter((p) => p.expense.id === expense.id)
+      .forEach((p) => {
+        cancelReminder(p.notificationId);
+        removePlan(p.id);
+      });
     removeExpense(expense.id);
     toast.show(`Đã xóa: ${expense.title}`);
     router.back();
