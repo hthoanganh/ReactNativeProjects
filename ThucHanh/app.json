@@ -1,16 +1,18 @@
 {
   "expo": {
     "name": "Chi Tiêu",
-    "slug": "ThucHanh",
-    "scheme": "thuchanh",
+    "slug": "chi-tieu-gon",
+    "scheme": "chitieugon",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.hthoanganh.chitieugon"
     },
     "android": {
+      "package": "com.hthoanganh.chitieugon",
       "adaptiveIcon": {
         "backgroundColor": "#0a84ff",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -25,7 +27,19 @@
     "plugins": [
       "expo-router",
       "expo-status-bar",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Chi Tiêu dùng vị trí để tính khoảng cách tới nơi chi tiêu."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0a84ff"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
