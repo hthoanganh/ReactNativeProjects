@@ -11,6 +11,7 @@ import { useToast } from '../context/ToastContext';
 import { budgetLevel, currentMonth, spentInMonth } from '../utils/budget';
 import { byCategory, byMonth } from '../utils/stats';
 import { categoryColor, colors, layout, radius, shadow, space } from '../theme';
+import ResetDataButton from '../components/ResetDataButton';
 
 const TITLE = 'Thống kê';
 const fmt = (n: number) => n.toLocaleString('vi-VN') + ' đ';
@@ -158,6 +159,7 @@ export default function StatsScreen() {
             )}
           </>
         )}
+                <ResetDataButton />
       </ScrollView>
 
       <GlassTopBar title={TITLE} scrollY={scrollY} />
