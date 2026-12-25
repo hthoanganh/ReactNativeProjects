@@ -21,6 +21,8 @@ Notifications.setNotificationHandler({
     }) as any,
 });
 
+const messageOf = (e: unknown) => String((e as any)?.message ?? e);
+
 // Xin quyền thông báo (Android 13+ cần xin; Android cần tạo kênh trước)
 async function ensurePermission(): Promise<boolean> {
   if (Platform.OS === 'android') {
@@ -35,14 +37,13 @@ async function ensurePermission(): Promise<boolean> {
   return !!asked.granted;
 }
 
-async function scheduleAt(title: string, body: string, at: Date): Promise<string> {
+// at = null thì gửi ngay lập tức
+async function schedule(title: string, body: string, at: Date | null): Promise<string> {
   return Notifications.scheduleNotificationAsync({
     content: { title, body, sound: true },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.DATE,
-      date: at,
-      channelId: CHANNEL,
-    } as any,
+    trigger: (at
+      ? { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL }
+      : { channelId: CHANNEL }) as any,
   });
 }
 
@@ -52,29 +53,42 @@ export async function schedulePlanReminder(title: string, when: Date): Promise<R
     const at = new Date(when.getTime() - LEAD_MINUTES * 60 * 1000);
     if (at.getTime() <= Date.now() + 5000) return { reason: 'giờ nhắc đã qua' };
     if (!(await ensurePermission())) return { reason: 'chưa cấp quyền thông báo' };
-    const id = await scheduleAt(
+    const id = await schedule(
       'Sắp đến hạn trả tiền',
       `${title} · lúc ${when.toLocaleString('vi-VN')}`,
       at
     );
     return { id };
   } catch (e) {
+    console.warn('schedulePlanReminder', e);
     return { reason: 'không đặt được nhắc lịch' };
   }
 }
 
-// Gửi một thông báo thử sau 5 giây
-export async function sendTestNotification(): Promise<ReminderResult> {
+// Gửi thông báo thử: ngay lập tức hoặc sau 5 giây
+export async function sendTestNotification(mode: 'now' | 'later' = 'later'): Promise<ReminderResult> {
   try {
     if (!(await ensurePermission())) return { reason: 'chưa cấp quyền thông báo' };
-    const id = await scheduleAt(
+    const id = await schedule(
       'Thông báo thử',
-      'Nhắc lịch của Chi Tiêu Gọn đang hoạt động.',
-      new Date(Date.now() + 5000)
+      'Nhắc lịch của Chi Tiêu đang hoạt động.',
+      mode === 'now' ? null : new Date(Date.now() + 5000)
     );
     return { id };
   } catch (e) {
-    return { reason: 'không gửi được thông báo' };
+    console.warn('sendTestNotification', e);
+    return { reason: messageOf(e) }; // hiện nguyên văn lỗi để dễ chẩn đoán
+  }
+}
+
+// Tình trạng quyền và số thông báo đang chờ nổ
+export async function getNotificationStatus(): Promise<string> {
+  try {
+    const perm = await Notifications.getPermissionsAsync();
+    const waiting = await Notifications.getAllScheduledNotificationsAsync();
+    return `Quyền thông báo: ${perm.granted ? 'đã cấp' : 'chưa cấp'} · đang chờ nổ: ${waiting.length}`;
+  } catch (e) {
+    return `Lỗi: ${messageOf(e)}`;
   }
 }
 
