@@ -5,7 +5,8 @@ import { GlassTopBar, LargeTitle, useScrollY } from '../components/CollapsingHea
 import ConfirmModal from '../components/ConfirmModal';
 import { usePlans } from '../context/PlansContext';
 import { useToast } from '../context/ToastContext';
-import { cancelReminder, sendTestNotification } from '../utils/reminders';
+import NotificationTester from '../components/NotificationTester';
+import { cancelReminder } from '../utils/reminders';
 import { categoryColor, colors, layout, radius, shadow, space } from '../theme';
 import type { PaymentPlan } from '../types';
 
@@ -121,13 +122,7 @@ export default function ProfileScreen() {
         })}
 
         <Text style={styles.section}>Thông báo</Text>
-        <Pressable style={styles.testBtn} onPress={onTest}>
-          <Ionicons name="notifications-outline" size={18} color={colors.brand} />
-          <Text style={styles.testText}>Gửi thông báo thử (5 giây)</Text>
-        </Pressable>
-        <Text style={styles.hint}>
-          Dùng để kiểm tra quyền thông báo. Trên web chưa hỗ trợ.
-        </Text>
+        <NotificationTester />
       </ScrollView>
 
       <GlassTopBar title={TITLE} scrollY={scrollY} />
