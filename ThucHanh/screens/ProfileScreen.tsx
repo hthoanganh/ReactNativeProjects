@@ -3,9 +3,9 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { GlassTopBar, LargeTitle, useScrollY } from '../components/CollapsingHeader';
 import ConfirmModal from '../components/ConfirmModal';
+import NotificationTester from '../components/NotificationTester';
 import { usePlans } from '../context/PlansContext';
 import { useToast } from '../context/ToastContext';
-import NotificationTester from '../components/NotificationTester';
 import { cancelReminder } from '../utils/reminders';
 import { categoryColor, colors, layout, radius, shadow, space } from '../theme';
 import type { PaymentPlan } from '../types';
@@ -25,11 +25,6 @@ export default function ProfileScreen() {
     await cancelReminder(plan.notificationId);
     remove(plan.id);
     toast.show(`Đã hủy lịch: ${plan.expense.title}`);
-  }
-
-  async function onTest() {
-    const result = await sendTestNotification();
-    toast.show(result.id ? 'Sẽ có thông báo sau 5 giây' : `Không gửi được (${result.reason})`);
   }
 
   return (
@@ -130,7 +125,11 @@ export default function ProfileScreen() {
       <ConfirmModal
         visible={target !== null}
         title="Hủy lịch này?"
-        message={target ? `"${target.expense.title}" sẽ bị xóa khỏi danh sách và thông báo nhắc cũng bị hủy.` : ''}
+        message={
+          target
+            ? `"${target.expense.title}" sẽ bị xóa khỏi danh sách và thông báo nhắc cũng bị hủy.`
+            : ''
+        }
         confirmLabel="Hủy lịch"
         destructive
         onConfirm={onCancelPlan}
@@ -151,7 +150,6 @@ const styles = StyleSheet.create({
   },
   section: { fontSize: 18, fontWeight: '700', color: colors.ink },
   empty: { color: colors.mute, lineHeight: 22 },
-  hint: { color: colors.mute, fontSize: 13 },
 
   card: {
     padding: space.md,
@@ -214,15 +212,4 @@ const styles = StyleSheet.create({
   remindOff: { backgroundColor: '#e8e8ed' },
   remindText: { color: colors.brand, fontSize: 12, fontWeight: '600' },
   cancel: { color: '#ff375f', fontWeight: '600' },
-
-  testBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    padding: space.md,
-    borderRadius: radius.card,
-    backgroundColor: '#e8f1ff',
-  },
-  testText: { color: colors.brand, fontWeight: '600', fontSize: 16 },
 });
