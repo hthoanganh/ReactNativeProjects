@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { Stack } from 'expo-router';
+import * as Notifications from 'expo-notifications';
+import { Stack, router } from 'expo-router';
 import { useExpensesLoaded } from '../data/expensesStore';
 import { BudgetProvider, useBudget } from '../context/BudgetContext';
 import { PaidProvider, usePaid } from '../context/PaidContext';
@@ -13,6 +15,20 @@ function Gate() {
   const paidLoaded = usePaid().loaded;
   const plansLoaded = usePlans().loaded;
   const budgetLoaded = useBudget().loaded;
+
+  useEffect(() => {
+    // Chỉ lắng nghe khi dữ liệu đã nạp xong để router.push không bị lỗi
+    if (!(expensesLoaded && paidLoaded && plansLoaded && budgetLoaded)) return;
+
+    const sub = Notifications.addNotificationResponseReceivedListener((response) => {
+      const screen = response.notification.request.content.data?.screen;
+      if (screen === 'profile') {
+        router.push('/(tabs)/profile');
+      }
+    });
+
+    return () => sub.remove();
+  }, [expensesLoaded, paidLoaded, plansLoaded, budgetLoaded]);
 
   if (!(expensesLoaded && paidLoaded && plansLoaded && budgetLoaded)) {
     return (
