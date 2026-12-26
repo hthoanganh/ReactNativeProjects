@@ -48,7 +48,7 @@ async function schedule(title: string, body: string, at: Date | null): Promise<s
     content: {
       title,
       body,
-      sound: true,
+      sound: false, // Android: nếu true thì sẽ phát âm thanh mặc định, nhưng không có âm thanh riêng
       data: { screen: 'profile' }, // Luôn kèm data để tránh Intent rỗng gây crash trên Android
     },
     trigger: at
