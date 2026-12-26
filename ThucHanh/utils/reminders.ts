@@ -26,10 +26,15 @@ const messageOf = (e: unknown) => String((e as any)?.message ?? e);
 // Xin quyền thông báo (Android 13+ cần xin; Android cần tạo kênh trước)
 async function ensurePermission(): Promise<boolean> {
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync(CHANNEL, {
-      name: 'Nhắc lịch trả tiền',
-      importance: Notifications.AndroidImportance.HIGH,
-    });
+    try {
+      await Notifications.setNotificationChannelAsync(CHANNEL, {
+        name: 'Nhắc lịch trả tiền',
+        importance: Notifications.AndroidImportance.HIGH,
+      });
+    } catch (e) {
+      // Một số bản Android / Expo Go lỗi native khi tạo channel -> bỏ qua để vẫn gửi được
+      console.warn('setNotificationChannelAsync skipped:', messageOf(e));
+    }
   }
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
@@ -40,10 +45,18 @@ async function ensurePermission(): Promise<boolean> {
 // at = null thì gửi ngay lập tức
 async function schedule(title: string, body: string, at: Date | null): Promise<string> {
   return Notifications.scheduleNotificationAsync({
-    content: { title, body, sound: true },
-    trigger: (at
-      ? { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL }
-      : { channelId: CHANNEL }) as any,
+    content: {
+      title,
+      body,
+      sound: true,
+      data: { screen: 'profile' }, // Luôn kèm data để tránh Intent rỗng gây crash trên Android
+    },
+    trigger: at
+      ? ({
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: at,
+        } as any)
+      : null,
   });
 }
 
@@ -77,7 +90,7 @@ export async function sendTestNotification(mode: 'now' | 'later' = 'later'): Pro
     return { id };
   } catch (e) {
     console.warn('sendTestNotification', e);
-    return { reason: messageOf(e) }; // hiện nguyên văn lỗi để dễ chẩn đoán
+    return { reason: messageOf(e) };
   }
 }
 
